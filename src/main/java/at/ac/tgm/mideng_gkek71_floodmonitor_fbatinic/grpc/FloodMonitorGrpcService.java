@@ -29,16 +29,20 @@ public class FloodMonitorGrpcService
     private final MeasurementService measurementService;
     private final AlertService alertService;
     private final FloodMonitorMapper mapper;
+    private final GrpcSubscriptionManager subscriptionManager;
 
     public FloodMonitorGrpcService(
             StationService stationService,
             MeasurementService measurementService,
             AlertService alertService,
-            FloodMonitorMapper mapper) {
+            FloodMonitorMapper mapper,
+            GrpcSubscriptionManager subscriptionManager) {
+
         this.stationService = stationService;
         this.measurementService = measurementService;
         this.alertService = alertService;
         this.mapper = mapper;
+        this.subscriptionManager = subscriptionManager;
     }
 
     @Override
@@ -234,5 +238,49 @@ public class FloodMonitorGrpcService
             String description) {
         observer.onError(
                 status.withDescription(description).asRuntimeException());
+    }
+
+    @Override
+    public void subscribeMeasurements(
+            at.tgm.dezsys.gk72.floodmonitor.grpc.v1.SubscribeMeasurementsRequest request,
+            StreamObserver<at.tgm.dezsys.gk72.floodmonitor.grpc.v1.Measurement> observer) {
+
+        String stationId = request.getStationId().trim();
+
+        if (stationId.isEmpty()) {
+            fail(observer, Status.INVALID_ARGUMENT,
+                    "station_id darf nicht leer sein");
+            return;
+        }
+
+        if (stationService.findById(stationId).isEmpty()) {
+            fail(observer, Status.NOT_FOUND, "Station nicht gefunden");
+            return;
+        }
+
+        final at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.model.WarningLevel warningFilter;
+
+        try {
+            warningFilter = request.hasWarningLevel()
+                    ? mapper.toDomainWarningLevel(request.getWarningLevel())
+                    : null;
+        } catch (IllegalArgumentException e) {
+            fail(observer, Status.INVALID_ARGUMENT, e.getMessage());
+            return;
+        }
+
+        // Erst nach vollständiger Validierung registrieren.
+        java.util.UUID subscriptionId = subscriptionManager.register(
+                stationId, warningFilter, observer);
+
+        io.grpc.Context context = io.grpc.Context.current();
+        context.addListener(
+                ignored -> subscriptionManager.cancel(subscriptionId),
+                Runnable::run);
+
+        // Fängt den Fall ab, dass der Client genau während der Registrierung abbricht.
+        if (context.isCancelled()) {
+            subscriptionManager.cancel(subscriptionId);
+        }
     }
 }

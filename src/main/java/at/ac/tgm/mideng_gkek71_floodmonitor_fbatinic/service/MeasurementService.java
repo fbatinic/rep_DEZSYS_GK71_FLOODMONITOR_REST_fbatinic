@@ -4,9 +4,9 @@ import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.model.*;
 import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.repository.MeasurementRepository;
 import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.repository.StationRepository;
 import org.springframework.stereotype.Service;
-
+import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.event.MeasurementGeneratedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -16,11 +16,15 @@ import java.util.concurrent.ThreadLocalRandom;
 public class MeasurementService {
     private final StationRepository stationRepository;
     private final MeasurementRepository measurementRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public MeasurementService(StationRepository stationRepository,
-                              MeasurementRepository measurementRepository) {
+    public MeasurementService(
+            StationRepository stationRepository,
+            MeasurementRepository measurementRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.stationRepository = stationRepository;
         this.measurementRepository = measurementRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public void generateForActiveStations() {
@@ -37,7 +41,9 @@ public class MeasurementService {
                 continue;
             }
 
-            measurementRepository.save(createMeasurement(station, previous));
+            Measurement measurement = createMeasurement(station, previous);
+            measurementRepository.save(measurement);
+            eventPublisher.publishEvent(new MeasurementGeneratedEvent(measurement));
         }
     }
 
