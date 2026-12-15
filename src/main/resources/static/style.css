@@ -1,0 +1,143 @@
+:root {
+    font-family: Arial, sans-serif;
+    color: #17212b;
+    background: #f2f5f8;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    padding: 1.5rem max(1rem, calc((100% - 1100px) / 2));
+    color: white;
+    background: #174a70;
+}
+
+header h1,
+header p {
+    margin: 0.25rem 0;
+}
+
+main {
+    max-width: 1100px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+}
+
+.panel {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+}
+
+label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+}
+
+select,
+input,
+button {
+    min-height: 2.4rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #aeb9c4;
+    border-radius: 5px;
+    font: inherit;
+}
+
+button {
+    color: white;
+    background: #174a70;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0e3857;
+}
+
+.current-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.current-grid div {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.current-grid span,
+.muted {
+    color: #596a78;
+    font-size: 0.9rem;
+}
+
+.notice {
+    padding: 0.75rem;
+    border-radius: 5px;
+    background: #e7eef4;
+}
+
+.error {
+    color: #7d1717;
+    background: #fde4e4;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.65rem;
+    border-bottom: 1px solid #dce2e7;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    background: #f4f7f9;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    font-weight: bold;
+}
+
+.level-normal {
+    color: #155724;
+    background: #d4edda;
+}
+
+.level-warning {
+    color: #704b00;
+    background: #ffe2a8;
+}
+
+.level-critical {
+    color: #721c24;
+    background: #f5c6cb;
+}
+
+.level-unknown {
+    color: #41474c;
+    background: #d9dee2;
+}

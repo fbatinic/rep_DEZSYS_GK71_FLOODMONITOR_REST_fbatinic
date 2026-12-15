@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flood Monitor</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
+    <script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+    <h1>Flood Monitor</h1>
+    <p>Messstationen und Hochwasserwarnungen</p>
+</header>
+
+<main>
+    <section class="panel controls">
+        <label>
+            Station
+            <select id="stationSelect">
+                <option value="">Stationen werden geladen …</option>
+            </select>
+        </label>
+
+        <label>
+            Antwortformat
+            <select id="formatSelect">
+                <option value="json">JSON</option>
+                <option value="xml">XML</option>
+            </select>
+        </label>
+
+        <label>
+            Von
+            <input id="fromInput" type="datetime-local">
+        </label>
+
+        <label>
+            Bis
+            <input id="toInput" type="datetime-local">
+        </label>
+
+        <label>
+            Warnstufe
+            <select id="warningSelect">
+                <option value="">Alle</option>
+                <option value="NORMAL">NORMAL</option>
+                <option value="WARNING">WARNING</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+            </select>
+        </label>
+
+        <button id="refreshButton" type="button">Aktualisieren</button>
+    </section>
+
+    <p id="loading" class="notice" hidden>Lade Messdaten …</p>
+    <p id="error" class="notice error" role="alert" hidden></p>
+    <p id="updated" class="muted">Noch nicht aktualisiert</p>
+
+    <section class="panel">
+        <h2>Aktuellster Messwert</h2>
+        <div class="current-grid">
+            <div><span>Station</span><strong id="currentStation">–</strong></div>
+            <div><span>Zeitpunkt</span><strong id="currentTimestamp">–</strong></div>
+            <div><span>Wasserstand</span><strong id="currentWaterLevel">–</strong></div>
+            <div><span>Durchflussmenge</span><strong id="currentFlowRate">–</strong></div>
+            <div><span>Niederschlag</span><strong id="currentRainfall">–</strong></div>
+            <div><span>Akkustand</span><strong id="currentBattery">–</strong></div>
+            <div><span>Stationsstatus</span><strong id="currentStatus">–</strong></div>
+            <div>
+                <span>Warnstufe</span>
+                <strong id="currentWarning" class="badge level-unknown">UNKNOWN</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Messwerthistorie</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Station</th>
+                    <th>Zeitpunkt</th>
+                    <th>Wasserstand (cm)</th>
+                    <th>Durchfluss (m³/s)</th>
+                    <th>Niederschlag (mm/h)</th>
+                    <th>Akku (%)</th>
+                    <th>Status</th>
+                    <th>Warnstufe</th>
+                </tr>
+                </thead>
+                <tbody id="measurementRows">
+                <tr><td colspan="8">Noch keine Daten geladen.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
