@@ -85,7 +85,7 @@ public class FloodMonitorMapper {
         };
     }
 
-    private at.tgm.dezsys.gk72.floodmonitor.grpc.v1.WarningLevel toProtoWarningLevel(
+    public at.tgm.dezsys.gk72.floodmonitor.grpc.v1.WarningLevel toProtoWarningLevel(
             WarningLevel level) {
 
         return switch (level) {

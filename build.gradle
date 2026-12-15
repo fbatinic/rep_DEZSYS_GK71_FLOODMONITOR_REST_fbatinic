@@ -55,7 +55,8 @@ dependencies {
 	implementation "io.grpc:grpc-protobuf:${grpcVersion}"
 	implementation "io.grpc:grpc-stub:${grpcVersion}"
 	implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
-
+	testImplementation "io.grpc:grpc-inprocess:${grpcVersion}"
+	testImplementation 'org.mockito:mockito-core'
 	compileOnly 'javax.annotation:javax.annotation-api:1.3.2'
 }
 

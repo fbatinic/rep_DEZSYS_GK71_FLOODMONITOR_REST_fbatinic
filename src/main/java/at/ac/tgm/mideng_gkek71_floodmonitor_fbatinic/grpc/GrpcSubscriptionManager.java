@@ -218,4 +218,8 @@ public class GrpcSubscriptionManager {
             }
         }
     }
+
+    int activeSubscriptionCount() {
+        return subscribers.size();
+    }
 }

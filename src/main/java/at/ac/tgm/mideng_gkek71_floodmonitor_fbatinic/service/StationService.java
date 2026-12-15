@@ -5,8 +5,11 @@ import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.model.Station;
 import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.model.WarningLevel;
 import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.repository.MeasurementRepository;
 import at.ac.tgm.mideng_gkek71_floodmonitor_fbatinic.repository.StationRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,12 +18,27 @@ public class StationService {
 
     private final StationRepository stationRepository;
     private final MeasurementRepository measurementRepository;
+    private final MeasurementFreshnessService freshnessService;
+
+    @Autowired
+    public StationService(
+            StationRepository stationRepository,
+            MeasurementRepository measurementRepository,
+            MeasurementFreshnessService freshnessService) {
+        this.stationRepository = stationRepository;
+        this.measurementRepository = measurementRepository;
+        this.freshnessService = freshnessService;
+    }
 
     public StationService(
             StationRepository stationRepository,
             MeasurementRepository measurementRepository) {
-        this.stationRepository = stationRepository;
-        this.measurementRepository = measurementRepository;
+        this(
+                stationRepository,
+                measurementRepository,
+                new MeasurementFreshnessService(
+                        Clock.systemUTC(),
+                        Duration.ofSeconds(30)));
     }
 
     public List<Station> findAll(
@@ -52,8 +70,7 @@ public class StationService {
     }
 
     private WarningLevel getCurrentWarning(String stationId) {
-        return measurementRepository.findLatestByStationId(stationId)
-                .map(Measurement::getWarningLevel)
-                .orElse(WarningLevel.UNKNOWN);
+        return freshnessService.effectiveWarning(
+                measurementRepository.findLatestByStationId(stationId));
     }
 }

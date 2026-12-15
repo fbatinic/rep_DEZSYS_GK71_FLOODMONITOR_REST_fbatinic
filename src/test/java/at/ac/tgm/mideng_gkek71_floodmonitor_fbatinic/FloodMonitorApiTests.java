@@ -18,7 +18,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "simulation.enabled=false")
 @AutoConfigureMockMvc
 class FloodMonitorApiTests {
 
@@ -163,6 +163,18 @@ class FloodMonitorApiTests {
 
     @Test
     void stationFilterUsesLatestWarningLevel() throws Exception {
+        measurementRepository.save(new Measurement(
+                "ST-003",
+                Instant.now(),
+                120,
+                240,
+                1.0,
+                15.0,
+                90,
+                StationStatus.ONLINE,
+                WarningLevel.NORMAL
+        ));
+
         mockMvc.perform(get("/api/v1/stations")
                         .param("warningLevel", "NORMAL")
                         .accept(MediaType.APPLICATION_JSON))
